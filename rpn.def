@@ -2,14 +2,24 @@ START(RPN)
 RPN     : EXPR { call(1); print("\n"); }
 ;
 
-EXPR    : TERM "+" EXPR     { call(1); print(" "); call(2); print(" +"); }
-        | TERM "-" EXPR     { call(1); print(" "); call(2); print(" -"); }
+EXPR    : TERM EREST        { call(1); call(2); }
         | TERM              { call(1); }
 ;
 
-TERM    : FACTOR "*" TERM   { call(1); print(" "); call(2); print(" *"); }
-        | FACTOR "/" TERM   { call(1); print(" "); call(2); print(" /"); }
+EREST   : "+" TERM EREST    { print(" "); call(1); print(" +"); call(2); }
+        | "-" TERM EREST    { print(" "); call(1); print(" -"); call(2); }
+        | "+" TERM          { print(" "); call(1); print(" +"); }
+        | "-" TERM          { print(" "); call(1); print(" -"); }
+;
+
+TERM    : FACTOR TREST      { call(1); call(2); }
         | FACTOR            { call(1); }
+;
+
+TREST   : "*" FACTOR TREST  { print(" "); call(1); print(" *"); call(2); }
+        | "/" FACTOR TREST  { print(" "); call(1); print(" /"); call(2); }
+        | "*" FACTOR        { print(" "); call(1); print(" *"); }
+        | "/" FACTOR        { print(" "); call(1); print(" /"); }
 ;
 
 FACTOR  : "(" EXPR ")"      { call(1); }

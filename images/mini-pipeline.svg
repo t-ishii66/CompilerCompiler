@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<rect x="0.5" y="0.5" width="999" height="299" rx="10" fill="#ffffff" stroke="#d9e2ec"/>
+<rect x="12.0" y="18" width="480.0" height="30" rx="6" fill="#f5f7fa" stroke="#d9e2ec"/>
+<text x="252.0" y="33.0" font-size="15" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="500" y="18" width="480.0" height="30" rx="6" fill="#f5f7fa" stroke="#d9e2ec"/>
+<text x="740.0" y="33.0" font-size="15" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">2</text>
+<path d="M20.0,70.0 h121 l11,11 v33 h-132 z" fill="#ffffff" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M141.0,70.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="86" y="92" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">mini.def</text>
+<path d="M225.0,70.0 h121 l11,11 v33 h-132 z" fill="#eef1f4" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M346.0,70.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="291" y="92" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">mini.c</text>
+<rect x="430.0" y="70.0" width="132" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+<text x="496" y="92" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle" dominant-baseline="central">mini</text>
+<path d="M635.0,70.0 h121 l11,11 v33 h-132 z" fill="#eef1f4" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M756.0,70.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="701" y="92" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">program.c</text>
+<rect x="840.0" y="70.0" width="132" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+<text x="906" y="92" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle" dominant-baseline="central">program</text>
+<line x1="156.0" y1="92" x2="219.0" y2="92" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="187.5" y="79" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">ccgen</text>
+<line x1="361.0" y1="92" x2="424.0" y2="92" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="392.5" y="79" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">gcc</text>
+<line x1="566.0" y1="92" x2="629.0" y2="92" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="597.5" y="79" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">stdout</text>
+<line x1="771.0" y1="92" x2="834.0" y2="92" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="802.5" y="79" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">gcc</text>
+<path d="M20.0,230.0 h121 l11,11 v33 h-132 z" fill="#ffffff" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M141.0,230.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="86" y="252" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">mini-asm.def</text>
+<path d="M225.0,230.0 h121 l11,11 v33 h-132 z" fill="#eef1f4" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M346.0,230.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="291" y="252" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">mini-asm.c</text>
+<rect x="430.0" y="230.0" width="132" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+<text x="496" y="252" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle" dominant-baseline="central">mini-asm</text>
+<path d="M635.0,230.0 h121 l11,11 v33 h-132 z" fill="#eef1f4" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M756.0,230.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="701" y="252" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">program.s</text>
+<rect x="840.0" y="230.0" width="132" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+<text x="906" y="252" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle" dominant-baseline="central">program</text>
+<line x1="156.0" y1="252" x2="219.0" y2="252" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="187.5" y="239" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">ccgen</text>
+<line x1="361.0" y1="252" x2="424.0" y2="252" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="392.5" y="239" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">gcc</text>
+<line x1="566.0" y1="252" x2="629.0" y2="252" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="597.5" y="239" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">stdout</text>
+<line x1="771.0" y1="252" x2="834.0" y2="252" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="802.5" y="239" font-size="13" font-weight="bold" fill="#52606d" text-anchor="middle" dominant-baseline="central">gcc</text>
+<text x="802.5" y="266" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle" dominant-baseline="central">-no-pie</text>
+<path d="M430.0,150.0 h121 l11,11 v33 h-132 z" fill="#ffffff" stroke="#3e4c59" stroke-width="1.4"/>
+<path d="M551.0,150.0 v11 h11" fill="none" stroke="#3e4c59" stroke-width="1.4"/>
+<text x="496" y="172" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle" dominant-baseline="central">program.mini</text>
+<line x1="496" y1="148.0" x2="496" y2="120.0" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="496" y1="196.0" x2="496" y2="224.0" stroke="#3e4c59" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="508" y="132.0" font-size="12" font-weight="normal" fill="#52606d" text-anchor="start" dominant-baseline="central">stdin</text>
+<text x="508" y="212.0" font-size="12" font-weight="normal" fill="#52606d" text-anchor="start" dominant-baseline="central">stdin</text>
+</svg>

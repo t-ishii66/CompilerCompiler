@@ -43,6 +43,8 @@ tool emits the C code that recognizes and processes that grammar — complete wi
 
 Detailed documentation: [https://t-ishii66.github.io/Understanding-CompilerCompiler/](https://t-ishii66.github.io/Understanding-CompilerCompiler/)
 
+> **Note:** The detailed documentation is currently being updated. Some parts differ from the latest contents of this repository.
+
 ## The Self-Referential Story — A Bootstrapping Compiler
 This repository is special because it is **self-referential** (also called **self-hosting**).
 
@@ -113,14 +115,24 @@ START(RPN)
 RPN     : EXPR { call(1); print("\n"); }
 ;
 
-EXPR    : TERM "+" EXPR     { call(1); print(" "); call(2); print(" +"); }
-        | TERM "-" EXPR     { call(1); print(" "); call(2); print(" -"); }
+EXPR    : TERM EREST        { call(1); call(2); }
         | TERM              { call(1); }
 ;
 
-TERM    : FACTOR "*" TERM   { call(1); print(" "); call(2); print(" *"); }
-        | FACTOR "/" TERM   { call(1); print(" "); call(2); print(" /"); }
+EREST   : "+" TERM EREST    { print(" "); call(1); print(" +"); call(2); }
+        | "-" TERM EREST    { print(" "); call(1); print(" -"); call(2); }
+        | "+" TERM          { print(" "); call(1); print(" +"); }
+        | "-" TERM          { print(" "); call(1); print(" -"); }
+;
+
+TERM    : FACTOR TREST      { call(1); call(2); }
         | FACTOR            { call(1); }
+;
+
+TREST   : "*" FACTOR TREST  { print(" "); call(1); print(" *"); call(2); }
+        | "/" FACTOR TREST  { print(" "); call(1); print(" /"); call(2); }
+        | "*" FACTOR        { print(" "); call(1); print(" *"); }
+        | "/" FACTOR        { print(" "); call(1); print(" /"); }
 ;
 
 FACTOR  : "(" EXPR ")"      { call(1); }
@@ -149,13 +161,34 @@ The grammar handles operator precedence naturally: `*` and `/` bind tighter
 than `+` and `-` because they are parsed at the `TERM` level, while `+` and `-`
 are parsed at the `EXPR` level.
 
+### A Trick for Left Associativity
+
+The correct interpretation of `8-4-2` is to evaluate it from left to right as `(8-4)-2`, which in Reverse Polish Notation becomes `8 4 - 2 -`. However, the grammar of this compiler compiler has the following two constraints.
+
+- **You cannot write left recursion.** Because what is generated is a recursive descent parser, if you write `EXPR : EXPR "-" TERM`, `_EXPR` keeps calling itself without reading even a single character of input.
+- **You cannot write an alternative that reads nothing.** Every alternative needs at least one term and one action.
+
+If you simply write it right-recursively as `EXPR : TERM "-" EXPR`, the parse tree takes the shape `8-(4-2)`, and the output also becomes `8 4 2 - -` (right-associative).
+
+So, the "sequence of operators and terms" that follows the first term is read by the helper rule `EREST` (`TREST`), and its action outputs in the order **right-hand term → operator → remaining part**. The parse tree remains right-recursive, but the output takes a form where operators are fixed in order from the left. Since an alternative that reads nothing cannot be written, the end of the sequence is received by a "last one time" alternative such as `"+" TERM`.
+
+```sh
+echo "8-4-2" | ./rpn
+# Output: 8 4 - 2 -
+
+echo "100/10/5*2" | ./rpn
+# Output: 100 10 / 5 / 2 *
+```
+
+Note that alternatives are tried from top to bottom, and the first one that succeeds is adopted. That is why `TERM EREST` is written before `TERM`, and `"+" TERM EREST` before `"+" TERM`. If you write the shorter alternative first, it succeeds there and the rest of the input is not read.
+
 ## Notes
 - Most changes to output behavior should be made in the `.def` files.
 - Runtime mechanics (backtracking, parse trees, output plumbing) live in `comcom.h`.
 
 ---
 
-## The Mini Language
+## The mini Language
 
 This project includes a complete example language called **mini**.
 It demonstrates how the same grammar can have different backends:
@@ -191,7 +224,11 @@ NAME      := [a-z]+
 NUMBER    := [0-9]+
 ```
 
-### Example Program: Fibonacci
+### Sample Code in the mini Language: `program.mini` (Fibonacci Sequence)
+
+**`program.mini` is sample code written in the mini language.** The `.mini` extension indicates a source file of the mini language.
+
+This sample reads `n` from standard input and outputs the `n`-th Fibonacci number. In the later steps, this file is passed to the converters `mini` / `mini-asm` to convert it into C or assembly.
 
 ```
 var n
@@ -218,26 +255,21 @@ out b
 
 ### Two Backends
 
-The same mini language has two backend implementations:
+For the same mini language, two backend implementations are provided.
 
 | Definition File | Target | Type |
 |-----------------|--------|------|
 | `mini.def` | C source code | Transpiler |
 | `mini-asm.def` | x86-64 assembly | Compiler |
 
-```
-                        ┌─────────────┐
-                        │  mini.def   │ → C Transpiler
-                        └─────────────┘
-                              ↑
-┌──────────────┐        ┌───────────┐
-│ program.mini │   →    │   ccgen   │  (Compiler Compiler)
-└──────────────┘        └───────────┘
-                              ↓
-                        ┌─────────────┐
-                        │mini-asm.def │ → x86-64 Compiler
-                        └─────────────┘
-```
+![The two-stage processing flow of the mini language](images/mini-pipeline.svg)
+
+The processing is divided into two stages.
+
+1. **Build the converter.** When you pass `mini.def` (or `mini-asm.def`) to the compiler compiler `ccgen`, the converter's C source `mini.c` (`mini-asm.c`) is generated. Compiling this with `gcc` produces the converter `mini` (`mini-asm`).
+2. **Convert and run the mini language program.** When you pass `program.mini` to the converter's standard input, the C source `program.c` (or the assembly `program.s`) is written to standard output. Building this with `gcc` produces the executable `program`.
+
+What `ccgen` reads is the grammar definition (`.def`); it does not read `program.mini` directly. In the figure, files written by hand are shown in white, generated files in gray, and executables in blue.
 
 ### Using mini.def (C Transpiler)
 
@@ -246,7 +278,7 @@ The same mini language has two backend implementations:
 ./ccgen mini.def mini.c
 gcc mini.c -Wno-pointer-sign -o mini
 
-# Transpile mini to C, then compile and run
+# Transpile the mini language program to C, then compile and run
 ./mini < program.mini > program.c
 gcc program.c -o program
 ./program
@@ -277,15 +309,15 @@ gcc program.s -o program -no-pie
 | `t3.out.c` | Generated C source of the compiler compiler |
 | `comcom.h` | Runtime library (parsing, backtracking, tree construction) |
 
-### Mini Language Files
+### mini Language Files
 
 | File | Description |
 |------|-------------|
-| `mini.def` | Mini language grammar → C transpiler |
+| `mini.def` | mini language grammar → C transpiler |
 | `mini.c` | Generated transpiler source (from mini.def) |
-| `mini-asm.def` | Mini language grammar → x86-64 compiler |
+| `mini-asm.def` | mini language grammar → x86-64 compiler |
 | `mini-asm.c` | Generated compiler source (from mini-asm.def) |
-| `program.mini` | Sample program (Fibonacci calculator) |
+| `program.mini` | Sample code written in the mini language (Fibonacci sequence) |
 
 ### Other Examples
 
@@ -303,10 +335,10 @@ gcc t3.out.c -Wno-pointer-sign -o ccgen
 # Verify self-reproduction
 ./ccgen t0.def t4.out.c && diff t3.out.c t4.out.c
 
-# Build mini transpiler
+# Build the mini language transpiler
 ./ccgen mini.def mini.c && gcc mini.c -Wno-pointer-sign -o mini
 
-# Build mini-asm compiler
+# Build the mini language x86-64 compiler
 ./ccgen mini-asm.def mini-asm.c && gcc mini-asm.c -Wno-pointer-sign -o mini-asm
 ```
 
