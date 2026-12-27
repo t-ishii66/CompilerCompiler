@@ -176,7 +176,8 @@ void skipSpace(byte s)
 	}
 	while ((c = fileInput()) != EOF && (byte)c != s && isspace(c))
 		;
-	-- I;
+	if (c != EOF)
+		-- I;
 }
 
 void check(const byte* s)
