@@ -18,3 +18,10 @@ _site/
 # Local review notes (never commit)
 PROBLEMS.md
 *PROBLEMS*.md
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.sample

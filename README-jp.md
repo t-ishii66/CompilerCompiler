@@ -9,7 +9,7 @@ lang: ja
 
 <sub>[English](README.md) | **日本語**</sub>
 
-<img src="top.png" alt="Compiler Compiler" width="300">
+<img src="top.jpg" alt="Compiler Compiler" width="800">
 
 ## 概要
 本プロジェクトは小さな**コンパイラコンパイラ**(別名**パーサジェネレータ**)です。
@@ -28,8 +28,6 @@ lang: ja
 ## ドキュメント
 
 詳細なドキュメント: [https://t-ishii66.github.io/Understanding-CompilerCompiler/README-jp.html](https://t-ishii66.github.io/Understanding-CompilerCompiler/README-jp.html)
-
-> **注意:** 詳細なドキュメントは現在更新中です。本リポジトリの最新の内容と異なる部分があります。
 
 ## 自己言及の物語 — ブートストラップ・コンパイラ
 このリポジトリが特別なのは、**自己言及的**(別名**セルフホスティング**)であるという点です。
@@ -66,220 +64,20 @@ diff t3.out.c t4.out.c
 - **コンパクトさ:** ランタイム(`comcom.h`)は小さく、出力は単純で移植性の高いCコードです — lex、flex、yacc などへの依存はありません。
 - **複数のバックエンド:** 同梱されている mini 言語は、ひとつの文法から **C言語へのトランスパイル**と **x86-64ネイティブコード生成**の両方をターゲットにできることを示します。
 
-## 独自の文法で始める
-新しい文法を定義し、そこからC言語パーサを生成することができます。例として、`1+2*3` のような中置記法の式を `1 2 3 * +` のような後置記法に変換する **逆ポーランド記法(RPN)変換器**を作ってみましょう。
+## 付録
 
-1. 文法ファイル `rpn.def` を書きます。
-2. C言語パーサを生成します。
+### 解説ドキュメント
 
-```sh
-./ccgen rpn.def rpn.c
-gcc rpn.c -Wno-pointer-sign -o rpn
-```
+コンパイラコンパイラで独自の文法を書く例として、次の 2 つの文書があります。
 
-3. 何らかの入力でテストします。
+| 文書 | 内容 |
+|---|---|
+| [独自の文法で始める: 逆ポーランド記法変換器](docs/ja/rpn.md) | `rpn.def` の作り方と全文、`print()` / `call()` による出力の順番、演算子の優先順位、左再帰を使わずに左結合を実現する書き方 |
+| [mini 言語](docs/ja/mini-language.md) | サンプル言語 mini の文法、サンプルコード `program.mini`、C 版と x86-64 版の 2 つのバックエンド、変換結果の例、制約 |
 
-```sh
-echo "1+2*3" | ./rpn
-# 出力: 1 2 3 * +
+### ファイルリファレンス
 
-echo "(1+2)*3" | ./rpn
-# 出力: 1 2 + 3 *
-```
-
-## 文法の例: `rpn.def`
-以下は、中置算術式を逆ポーランド記法に変換する完全な `rpn.def` です。重要な洞察は、`print()` と `call()` の順序を入れ替えることによって、演算子をオペランドの*後*に出力できるという点です。
-
-```def
-START(RPN)
-RPN     : EXPR { call(1); print("\n"); }
-;
-
-EXPR    : TERM EREST        { call(1); call(2); }
-        | TERM              { call(1); }
-;
-
-EREST   : "+" TERM EREST    { print(" "); call(1); print(" +"); call(2); }
-        | "-" TERM EREST    { print(" "); call(1); print(" -"); call(2); }
-        | "+" TERM          { print(" "); call(1); print(" +"); }
-        | "-" TERM          { print(" "); call(1); print(" -"); }
-;
-
-TERM    : FACTOR TREST      { call(1); call(2); }
-        | FACTOR            { call(1); }
-;
-
-TREST   : "*" FACTOR TREST  { print(" "); call(1); print(" *"); call(2); }
-        | "/" FACTOR TREST  { print(" "); call(1); print(" /"); call(2); }
-        | "*" FACTOR        { print(" "); call(1); print(" *"); }
-        | "/" FACTOR        { print(" "); call(1); print(" /"); }
-;
-
-FACTOR  : "(" EXPR ")"      { call(1); }
-        | NUMBER            { call(1); }
-;
-
-NUMBER  : DIGIT+NUMBER      { call(1); call(2); }
-        | DIGIT             { call(1); }
-;
-
-DIGIT   : "0" { print("0"); }
-        | "1" { print("1"); }
-        | "2" { print("2"); }
-        | "3" { print("3"); }
-        | "4" { print("4"); }
-        | "5" { print("5"); }
-        | "6" { print("6"); }
-        | "7" { print("7"); }
-        | "8" { print("8"); }
-        | "9" { print("9"); }
-;
-END
-```
-
-この文法は演算子の優先順位を自然に扱います。`*` と `/` は `TERM` のレベルで解析され、`+` と `-` は `EXPR` のレベルで解析されるため、`*` と `/` のほうが `+` と `-` よりも強く結合します。
-
-### 左結合にするための工夫
-
-`8-4-2` は `(8-4)-2` と左から順に計算するのが正しい解釈で、逆ポーランド記法では `8 4 - 2 -` になります。ところが、このコンパイラコンパイラの文法には次の 2 つの制約があります。
-
-- **左再帰を書けない。** 生成されるのは再帰下降パーサなので、`EXPR : EXPR "-" TERM` と書くと、規則 `EXPR` を解析する関数(生成される C コードでは `_EXPR()`)が、入力を 1 文字も読まないまま自分自身を呼び続けます。
-- **何も読まない選択肢を書けない。** どの選択肢にも、最低 1 つの項と 1 つのアクションが必要です。
-
-素直に右再帰で `EXPR : TERM "-" EXPR` と書くと、構文木は `8-(4-2)` の形になり、出力も `8 4 2 - -`(右結合)になってしまいます。
-
-そこで、最初の項の後ろに続く「演算子と項の並び」を補助規則 `EREST`(`TREST`)で読み、そのアクションで **右側の項 → 演算子 → 残りの部分** の順に出力します。構文木は右再帰のままですが、出力は左から順に演算子を確定させる形になります。何も読まない選択肢が書けないので、並びの最後は `"+" TERM` のような「最後の 1 回」の選択肢で受けます。
-
-```sh
-echo "8-4-2" | ./rpn
-# 出力: 8 4 - 2 -
-
-echo "100/10/5*2" | ./rpn
-# 出力: 100 10 / 5 / 2 *
-```
-
-なお、選択肢は上から順に試され、最初に成功したものが採用されます。そのため `TERM EREST` を `TERM` より先に、`"+" TERM EREST` を `"+" TERM` より先に書いています。短い選択肢を先に書くと、そこで成功して残りの入力が読まれません。
-
-## 注意点
-- 出力の振る舞いに関する変更は、ほとんどの場合 `.def` ファイル側で行うべきです。
-- ランタイムの機構(バックトラック、構文木、出力配管)は `comcom.h` に存在します。
-
----
-
-## mini 言語
-
-本プロジェクトには、**mini** と呼ばれる完全なサンプル言語が含まれています。
-これは、同じ文法に異なるバックエンドを持たせられることを実演します。
-ひとつはC言語をターゲットとし、もうひとつは x86-64 アセンブリをターゲットとします。
-
-### 文法(BNF風)
-
-```
-PROGRAM   := STATEMENT*
-
-STATEMENT := "var" NAME
-           | "set" NAME EXPR
-           | "input" NAME
-           | "out" EXPR
-           | "if" COND BLOCK
-           | "while" COND BLOCK
-
-BLOCK     := STATEMENT* "end"
-
-COND      := EXPR ">" EXPR
-           | EXPR "<" EXPR
-           | EXPR "=" EXPR
-
-EXPR      := TERM "+" TERM
-           | TERM "-" TERM
-           | TERM "*" TERM
-           | TERM "/" TERM
-           | TERM
-
-TERM      := NAME | NUMBER
-
-NAME      := [a-z]+
-NUMBER    := [0-9]+
-```
-
-### mini 言語のサンプルコード: `program.mini`(フィボナッチ数列)
-
-**`program.mini` は、mini 言語で書かれたサンプルコードです。** 拡張子 `.mini` は mini 言語のソースファイルであることを表します。
-
-このサンプルは、標準入力から `n` を読み、`n` 番目のフィボナッチ数を出力します。後の手順では、このファイルを変換器 `mini` / `mini-asm` に渡して、C やアセンブリに変換します。
-
-```
-var n
-var i
-var a
-var b
-var t
-
-input n
-
-set a 0
-set b 1
-set i 1
-
-while i < n
-set t a + b
-set a b
-set b t
-set i i + 1
-end
-
-out b
-```
-
-### 二つのバックエンド
-
-同じ mini 言語に対して、二つのバックエンド実装が用意されています。
-
-| 定義ファイル | ターゲット | 種別 |
-|-----------------|--------|------|
-| `mini.def` | C言語ソースコード | トランスパイラ |
-| `mini-asm.def` | x86-64 アセンブリ | コンパイラ |
-
-![mini 言語の 2 段階の処理の流れ](images/mini-pipeline.svg)
-
-処理は 2 段階に分かれます。
-
-1. **変換器を作る。** `mini.def`(または `mini-asm.def`)をコンパイラコンパイラ `ccgen` に渡すと、変換器の C ソース `mini.c`(`mini-asm.c`)が生成されます。これを `gcc` でコンパイルすると、変換器 `mini`(`mini-asm`)ができます。
-2. **mini 言語のプログラムを変換して実行する。** `program.mini` を変換器の標準入力に渡すと、標準出力に C ソース `program.c`(またはアセンブリ `program.s`)が出力されます。これを `gcc` でビルドすると、実行ファイル `program` ができます。
-
-`ccgen` が読むのは文法定義(`.def`)で、`program.mini` を直接読むわけではありません。図では、手で書くファイルを白、生成されるファイルを灰色、実行ファイルを青で示しています。
-
-### mini.def を使う(C言語トランスパイラ)
-
-```sh
-# トランスパイラをビルド
-./ccgen mini.def mini.c
-gcc mini.c -Wno-pointer-sign -o mini
-
-# mini 言語のプログラムを C にトランスパイルし、コンパイルして実行
-./mini < program.mini > program.c
-gcc program.c -o program
-./program
-```
-
-### mini-asm.def を使う(x86-64 コンパイラ)
-
-```sh
-# コンパイラをビルド
-./ccgen mini-asm.def mini-asm.c
-gcc mini-asm.c -Wno-pointer-sign -o mini-asm
-
-# アセンブリにコンパイルし、アセンブルして実行(Linux x86-64)
-./mini-asm < program.mini > program.s
-gcc program.s -o program -no-pie
-./program
-```
-
----
-
-## 付録: ファイルリファレンス
-
-### コアファイル
+#### コアファイル
 
 | ファイル | 説明 |
 |------|-------------|
@@ -287,7 +85,14 @@ gcc program.s -o program -no-pie
 | `t3.out.c` | コンパイラコンパイラの生成済みCソース |
 | `comcom.h` | ランタイムライブラリ(構文解析、バックトラック、木構築) |
 
-### mini 言語のファイル
+#### rpn のファイル
+
+| ファイル | 説明 |
+|------|-------------|
+| `rpn.def` | 中置記法から逆ポーランド記法への変換器(文法) |
+| `rpn.c` | 生成された RPN 変換器のソース(rpn.def より) |
+
+#### mini 言語のファイル
 
 | ファイル | 説明 |
 |------|-------------|
@@ -297,13 +102,6 @@ gcc program.s -o program -no-pie
 | `mini-asm.c` | 生成されたコンパイラのソース(mini-asm.def より) |
 | `program.mini` | mini 言語で書かれたサンプルコード(フィボナッチ数列) |
 
-### その他のサンプル
-
-| ファイル | 説明 |
-|------|-------------|
-| `rpn.def` | 中置記法から逆ポーランド記法への変換器(文法) |
-| `rpn.c` | 生成された RPN 変換器のソース(rpn.def より) |
-
 ### ビルド手順まとめ
 
 ```sh
@@ -312,6 +110,9 @@ gcc t3.out.c -Wno-pointer-sign -o ccgen
 
 # 自己再生成を検証
 ./ccgen t0.def t4.out.c && diff t3.out.c t4.out.c
+
+# 逆ポーランド記法変換器をビルド
+./ccgen rpn.def rpn.c && gcc rpn.c -Wno-pointer-sign -o rpn
 
 # mini 言語トランスパイラをビルド
 ./ccgen mini.def mini.c && gcc mini.c -Wno-pointer-sign -o mini
