@@ -83,7 +83,7 @@ void report()
 	printf("TS max size %8d\n", maxT);
 }
 
-void stop(char* s)
+void stop(char* s, int status)
 {
 	spoolOutput();
 	fclose(FS1);
@@ -98,12 +98,12 @@ void stop(char* s)
 		report();
 		printf("\n%s\n", s);
 	}
-	exit(0);
+	exit(status);
 }
 void abend(char* s)
 {
 	printf("\n### %s error ###\n", s);
-	stop("** abnormal end **");
+	stop("** abnormal end **", 1);
 }
 
 void init(int argc, char* argv[])
@@ -334,6 +334,6 @@ int main(int argc, char* argv[])
 	if (!atEnd())
 		abend("syntax");
 	exec();
-	stop("** normal end **");
+	stop("** normal end **", 0);
 	return 0;
 }
