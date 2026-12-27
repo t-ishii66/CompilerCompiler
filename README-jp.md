@@ -27,6 +27,8 @@ lang: ja
 
 ## ドキュメント
 
+本リポジトリの GitHub Pages: [https://t-ishii66.github.io/CompilerCompiler/README-jp.html](https://t-ishii66.github.io/CompilerCompiler/README-jp.html)
+
 詳細なドキュメント: [https://t-ishii66.github.io/Understanding-CompilerCompiler/README-jp.html](https://t-ishii66.github.io/Understanding-CompilerCompiler/README-jp.html)
 
 ## 自己言及の物語 — ブートストラップ・コンパイラ
