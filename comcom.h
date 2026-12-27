@@ -266,7 +266,7 @@ void back()
 
 void storeFunc(void (*f)(int, int))
 {
-	if (T > TS_SIZE)
+	if (T >= TS_SIZE)
 		abend("TS over");
 	TS[T ++].f = (int (*)())f;
 	if (T > maxT)
