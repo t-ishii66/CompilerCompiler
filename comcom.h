@@ -108,7 +108,7 @@ void abend(char* s)
 
 void init(int argc, char* argv[])
 {
-	uint	c;
+	int	c;
 
 	if (argc == 1) {
 		/* stdin/stdout mode */
@@ -135,8 +135,8 @@ void init(int argc, char* argv[])
 
 	if (verbose)
 		printf("\n--- source list ---\n");
-	while (!feof(FI)) {
-		c = fgetc(FI);
+	/* Test for EOF before storing, so EOF itself never lands in IB. */
+	while ((c = fgetc(FI)) != EOF) {
 		if (maxI >= IB_SIZE)
 			abend("IB over");
 		IB[maxI ++] = c;
@@ -150,6 +150,19 @@ uint fileInput()
 	if (verbose && i == I && i < maxI)
 		putchar(IB[i ++]);
 	return (uint)((I < maxI) ? IB[I ++] : EOF);
+}
+
+/*
+ * Skip trailing whitespace and report whether the whole input was consumed.
+ * Reads through fileInput() so the source listing and the read counter
+ * stay consistent with the rest of the parse.
+ */
+int atEnd(void)
+{
+	uint c;
+	while ((c = fileInput()) != EOF && isspace(c))
+		;
+	return c == EOF;
 }
 
 #define combine() K=FALSE
@@ -317,6 +330,9 @@ int main(int argc, char* argv[])
 
 	init(argc, argv);
 	firstcall(E);
+	/* A parse that stops before the end of input is a syntax error. */
+	if (!atEnd())
+		abend("syntax");
 	exec();
 	stop("** normal end **");
 	return 0;
